@@ -12,12 +12,14 @@ Stealth uses the **same speed-normalised model** as the [movement skills](Moveme
 
 | Setting (`experience.yml` → `Experience_Values.Stealth.Sneak`) | Default |
 |---|---|
-| `Baseline_Xp_Per_Second` | **25.0** |
+| `Baseline_Xp_Per_Second` | **50.0** |
 | `Reference_Speed` | **1.295** blocks/s |
 
-25 XP/s is **the highest continuous rate in the mod** — it maxes a RetroMode level-1000 skill in about **122 hours** of continuous sneaking, versus ~204 h for Parkour on land. That's deliberate: sneaking is slow, tedious, and something players do in short bursts rather than to get anywhere.
+50 XP/s is **the highest continuous rate in the mod** — it maxes a RetroMode level-1000 skill in about **61 hours** of continuous sneaking, versus ~204 h for Parkour on land. That's deliberate: sneaking halves your speed and demands constant attention, so it's priced for what it costs you rather than for the distance it covers. It's the one skill allowed under the 80-hour floor every other skill is held to.
 
-The reference speed is derived as vanilla walk speed (4.317) × the `sneaking_speed` attribute default (0.3). At the default baseline that's ~19.3 XP per block — again, a **derived** number. Don't tune it.
+> **Raised from 25.0** in the §G play-test pass. mcMMO 2.0 writes a fresh `experience.yml`, so it ships with 50.0. A changed default never reaches a file that already holds the key; see [Configuration](Configuration).
+
+The reference speed is derived as vanilla walk speed (4.317) × the `sneaking_speed` attribute default (0.3). At the default baseline that's ~38.6 XP per block — again, a **derived** number. Don't tune it.
 
 ### Why the clamp matters even more here
 
@@ -49,7 +51,7 @@ RetroMode unlock levels shown.
 
 ### Padfoot — unlocks at 1
 
-**Sneak almost as fast as you walk.**
+**Sneak faster: at max level, exactly as fast as you walk.**
 
 Raises the vanilla `sneaking_speed` attribute, up to `MaxSneakSpeedBonus: 0.7` at max level.
 
@@ -57,7 +59,7 @@ That attribute is a clamped one (0.3 default, hard ceiling 1.0), and **vanilla's
 
 It also applies **while crawling**, since vanilla uses the same attribute for the crawling pose. Squeezing through a 1-block gap is faster too.
 
-### Assassin — unlocks at 150
+### Assassin — unlocks at 400
 
 **Strike from the shadows for far greater damage.**
 
@@ -72,19 +74,19 @@ The 5-second window is tuned so you **cannot trade blows and keep stabbing**, bu
 
 > ⚠️ **The damage bonus is multiplicative**, so it compounds with your weapon skill's own on-hit bonus *and* with a vanilla crit. That's the point of the sub-skill — and it's also the single most likely thing in this skill to be over-tuned. **Test it against an armoured mob before trusting it.**
 
-**Assassin cannot stack with Agility's Smash.** Smash requires sprinting and Assassin requires sneaking, and you can't do both at once.
+**Assassin cannot stack with Parkour's Smash.** Smash requires sprinting and Assassin requires sneaking, and you can't do both at once.
 
-### Smoke Bomb — unlocks at 250
+### Smoke Bomb — unlocks at 1000
 
 **Vanish in a puff of nothing at all.** Stealth's super ability.
 
-Right-click while holding **gunpowder** (`Skills.Stealth.Smoke_Bomb_Item`, never consumed). Applies vanilla **Invisibility for 100 ticks (5 s)**, with no firework and no particle burst. Cooldown **240 s**.
+Right-click while holding **gunpowder** (`Skills.Stealth.Smoke_Bomb_Item`, never consumed). Applies vanilla **Invisibility** for the ability's length: **22 s** at the shipped settings (2 s plus 1 s per 50 Stealth levels, counted up to level 1000), never less than `SmokeBomb.DurationTicks` (100 ticks), with no firework and no particle burst. The ability and the invisibility end together. Cooldown **240 s**.
 
 > **Vanilla Invisibility does not hide armour or held items.** A fully armoured player using this is still very visible. That is vanilla behaviour, not a bug — and since you'll often be using Stealth alongside [Unarmored](Unarmored), it may not come up.
 
 Because it's item-triggered rather than tool-readied, it does **not** use the two-step ready/activate gesture — see [Super Abilities](Super-Abilities#item-triggered-abilities).
 
-> ⚠️ The Smoke Bomb item **must differ from Agility's Second Wind item**. Both actives listen on the same use-item event, so sharing an item fires one and prints the other's refusal message.
+> ⚠️ The Smoke Bomb item **must differ from the Second Wind item** (`Skills.Movement.Second_Wind_Item`) and from Herdsman's Call's. All three actives listen on the same use-item event, so sharing an item fires one and prints another's refusal message.
 
 ---
 

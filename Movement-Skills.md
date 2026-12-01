@@ -1,19 +1,23 @@
-# Movement Skills — Parkour, Swimming, Flying and Agility
+# Movement Skills — Parkour, Swimming and Flying
 
-**New in this port.** Upstream mcMMO's **Acrobatics** was renamed **Agility** and then restructured into a derived skill sitting on top of three new primary skills.
+**New in this port.** Upstream mcMMO's **Acrobatics** is replaced by three primary skills, one per medium you travel through. Each earns its own XP and owns the perks that belong to its medium.
 
 ```
-   Parkour        Swimming        Flying          ← you earn XP in these
-  (sprinting)     (swimming)   (elytra gliding)
-      └───────────────┼───────────────┘
-                      ▼
-                   Agility                        ← level = the mean of the three
-            (owns all ten sub-skills)             ← earns no XP of its own
+   Parkour            Swimming            Flying         ← you earn XP in these
+  (sprinting)         (swimming)      (elytra gliding)
+
+   Dodge, Roll,       Lead Lungs,         Glide,         ← the perks specific
+   Athlete, Smash,    Lake Raider         Solar Wings       to that medium
+   Snow Walker
+
+   Fleet Footed       Fleet Footed        Fleet Footed   ← and one copy each of
+   Second Wind        Second Wind         Second Wind       the two that work
+                                                            in every medium
 ```
 
-**Agility 1000 needs 1000 in all three parents.** 1000 Flying on its own is Agility **333**. The perks are an all-rounder's reward, not a specialist's.
+Every perk is gated on **the skill that pays for it**. Nothing here reads an average of the other two, so a swimmer is never waiting on their flying.
 
-> ⚠️ **Old Acrobatics progress does not carry over.** Child skills have no save key — their level is recomputed from their parents on every load — so there is nothing for old progress to migrate *to*. It is deliberately allowed to zero out. Train the three parents instead.
+> ⚠️ **Old Acrobatics or Agility progress does not carry over.** Neither name has a save key left to read, so old levels are deliberately allowed to zero out — train the three skills instead. Your *tuning* is a different matter and is mostly relocated for you; see [Troubleshooting](Troubleshooting#acrobatics-is-gone--agility-is-gone) for exactly what moves and what you have to move yourself.
 
 ---
 
@@ -43,7 +47,7 @@ Three reasons, all of which break the skill without it:
 
 ### The numbers
 
-From `experience.yml` → `Experience_Values.Agility.Movement`:
+From `experience.yml` → `Experience_Values.Movement.Travel`:
 
 | Setting | Default |
 |---|---|
@@ -65,76 +69,89 @@ The baseline was **halved from 30.0 to 15.0** in July 2026: movement is the most
 
 ### Other XP sources
 
-Parkour also pays for the fall domain — these are flat awards, not speed-normalised:
+Parkour also pays for the fall domain. These are not speed-normalised: each is paid **per point of damage**, so a bigger fall or a harder hit pays more:
 
-| Event | XP |
+| Event | XP per point of damage |
 |---|---|
-| Dodge | 800 |
-| Roll | 600 |
-| Fall | 600 |
+| Dodge | 800, on the hit before it is halved |
+| Roll | 600, on the fall before it is negated, counting up to 20 damage |
+| Fall | 600 (a survived fall that did not roll), counting up to 20 damage |
 
-Wearing boots with **Feather Falling** multiplies these by **2.0**.
+So a 17-damage fall pays 10,200 XP before your multipliers, not 600. Wearing boots with **Feather Falling** multiplies Roll and Fall XP by **2.0**; Dodge XP is not affected.
 
 ---
 
-## Agility's sub-skills
+## The sub-skills
 
-All ten perks live on Agility and are gated on Agility's *derived* level. RetroMode unlock levels shown.
+Each skill owns the perks specific to its medium, plus its own copy of the two that work in every medium.
 
-### Fall domain
+| Sub-skill | Gated on | Unlocks | Effect |
+|---|---|---|---|
+| **Dodge** | Parkour | 1 | A chance — up to **20 %** at Parkour 1000 — to halve an attack's damage (never below 1). |
+| **Roll** / Graceful Roll | Parkour | — | A chance — up to **100 %** at Parkour 1000 — to negate up to **14** fall damage. Crouch as you land for a **Graceful Roll**: twice the chance, the same 14. |
+| **Athlete** | Parkour | 150 | Sprinting costs less hunger — up to **50 % less**, capped so sprinting is never free. While you sprint, *everything* that makes you hungry is discounted, a jump or a mined block included. |
+| **Smash** | Parkour | 1000 | A **25 %** chance that a sprinting melee hit deals **+2 damage** and **0.8 extra knockback**. |
+| **Snow Walker** | Parkour | 450 | Cross powder snow without sinking. |
+| **Lead Lungs** | Swimming | 300 | Restores up to **0.75 air ticks per tick** while submerged. Vanilla drains 1/tick, so breath gets very long but never infinite — the cap is deliberately below 1.0. |
+| **Lake Raider** | Swimming | 1000 | Up to a **15 % chance** for an underwater block break to turn up treasure. |
+| **Glide** | Flying | 300 | Descend up to **50 % more slowly** while gliding: each tick of a glide drops you up to half as far. Capped well below 1.0 so you can still land. |
+| **Solar Wings** | Flying | 1000 | A worn elytra repairs **1 durability per 100 ticks** in daylight, **×2 while grounded**. Deliberately a trickle — make it generous and elytra durability stops being a resource. |
+| **Fleet Footed** | **each of the three** | **1** | Move faster through that medium: on land while you **sprint** (up to 20 %; walking is unchanged), in water, and gliding (below). Scales with the skill that owns it. |
+| **Second Wind** | **each of the three** | **50** | The super ability — see below. |
 
-| Sub-skill | Unlocks | Effect |
-|---|---|---|
-| **Dodge** | 1 | Chance to halve incoming attack damage. |
-| **Roll** | — | Land strategically to avoid fall damage. **Graceful Roll** is twice as effective. |
+Unlock levels are RetroMode, which is the shipped default. In Standard mode divide by ten (so Fleet Footed is still 1, and Second Wind is 5).
 
-### Land domain
+**In the air, Fleet Footed and Glide change how far each tick of a glide carries you**: up to **15 %** farther forward and up to **50 %** less far down, both at Flying 1000. Your elytra's momentum stays vanilla's, so neither one builds on itself: a dive or a rocket boost tops out 15 % above vanilla's speed, never higher.
 
-| Sub-skill | Unlocks | Effect |
-|---|---|---|
-| **Fleet Footed** (rank 1) | 1 | Move faster on land. |
-| **Athlete** | 50 | Sprinting costs less hunger — up to **50 % less**, capped so sprinting is never free. |
-| **Smash** | 150 | Sprint attacks deal up to **+2 damage** and **0.8 extra knockback**, up to a 25 % chance. |
+> **v1.5.2 and older** applied both to the elytra's momentum instead, so they built on themselves every tick: from about Flying 70 a glide kept speeding up with no limit, and Glide became a near-hover.
 
-### Water domain
+> **Second Wind moved from 250 to 50 in GitHub #17.4.** Every other super ability in the mod unlocks at Standard 5 — Super Breaker, Tree Feller, Giga Drill Breaker, Serrated Strikes, Skull Splitter and Green Terra all do — and the movement super was five times later than any of them. The three mediums still share one value, which is the property that matters.
 
-| Sub-skill | Unlocks | Effect |
-|---|---|---|
-| **Fleet Footed** (rank 2) | 200 | Move faster in water. |
-| **Lead Lungs** | 250 | Restores up to **0.75 air ticks per tick** while submerged. Vanilla drains 1/tick, so breath gets very long but never becomes infinite — the cap is deliberately below 1.0. |
-| **Lake Raider** | — | Up to a **15 % chance** for an underwater block break to turn up treasure. |
+**Dodge is the one whose home was arguable** — it's a combat reaction, not a way of travelling. It's on Parkour because it has always *paid* its XP there, so its gate now levels off the very hits it pays for.
 
-### Air domain
+### Why every perk sits on the skill that earns it
 
-| Sub-skill | Unlocks | Effect |
-|---|---|---|
-| **Fleet Footed** (rank 3) | 400 | Move faster while gliding. |
-| **Glide** | 350 | Descend up to **50 % more slowly** while gliding. Capped well below 1.0 so you can still land. |
-| **Solar Wings** | — | A worn, damaged elytra repairs **1 durability per 100 ticks** in daylight, **×2 while grounded**. Deliberately a trickle — make it generous and elytra durability stops being a resource. |
+> **This is deliberately a buff for specialists.**
+
+Gating a perk on the *average* of three skills meant you levelled it partly by doing things it has nothing to do with — a sprint-attack bonus earned by swimming. Worse, for a player who committed to one medium, some perks were not merely slow but **unreachable**:
+
+- Flying alone caps a three-skill average at **333**. Glide sat at 350 and Solar Wings at 750, so a pure flier needed Flying **1050** and **2250** — both past the level cap of 1000.
+- Fleet Footed's air rank sat at 400 and Second Wind's at 750, so the same player could never reach either.
+
+Now a pure flier gets air Fleet Footed at Flying **1** and the air Second Wind at Flying **50**, and a pure swimmer the same in water. Being an all-rounder still earns you *more* — all six copies instead of two — but it is no longer a **gate** on any single one of them.
+
+Four things follow from that, and all of them are live:
+
+- **The unlocks are flat.** Fleet Footed and Second Wind cost the same in every medium; there is no land-then-water-then-air order left to encode.
+- **Second Wind's strength and duration follow the medium you are actually moving through**, not a blend of all three.
+- **Fleet Footed's speed bonus scales on its own skill.** Swimming fast is a Swimming reward.
+- **Dodge, Roll and fall XP** read Parkour, the skill those events already pay into.
+
+> **A 1.x config is not carried over.** mcMMO 2.0 starts every config fresh and moves the 1.x files aside; see [Configuration](Configuration#configs-from-mcmmo-1x).
 
 ### Second Wind — the super ability
 
-**One ability, three bodies, dispatched on how you're moving.** Trigger it by right-clicking while holding a **feather** (`Skills.Agility.Second_Wind_Item`, never consumed).
+**One ability, three bodies, dispatched on how you're moving.** Trigger it by right-clicking while holding a **feather** (`Skills.Movement.Second_Wind_Item`, never consumed).
 
-| Rank | Unlocks | Movement state | Effect |
-|---|---|---|---|
-| 1 | 250 | Sprinting | **Lunge** — a forward dart, 6 blocks range, 6 damage, 1.5 knockback. |
-| 2 | 500 | In water | **Surge** — a water buff (amplifier 1). |
-| 3 | 750 | Gliding | **Soar** — a 1.2× speed burst. |
+| Movement state | Body | Effect |
+|---|---|---|
+| Sprinting | **Lunge** | A forward dart — 6 blocks range, 6 damage, 1.5 knockback. Instantaneous, so it has no duration. |
+| In water | **Surge** | Strength II, Regeneration II (`AquamanAmplifier` 1), Night Vision and Dolphin's Grace, for the ability's whole length. Until §87.D3 they lasted as many ticks as the ability lasts seconds. |
+| Gliding | **Soar** | An instant burst: 1.2 blocks/tick along your look (`LimitlessBoost`), plus a lift. Instantaneous, like the lunge. |
 
-Cooldown **240 s**, shared across all three forms — it's one ability and one cooldown slot, which from the player's seat makes it simply "the Agility button".
+Each body unlocks at **50** in its own skill, independently of the other two — reach Swimming 50 and you have the water body whether or not you have ever flown.
+
+Cooldown **240 s**, and it is **one** cooldown shared across all three bodies: this is a single ability that picks its shape from context, not three abilities. The duration is the one the medium's own skill earns.
 
 ---
 
-## Parkour's own sub-skill
+## Each skill's screen
 
-**Snow Walker** — cross **powder snow** without sinking into it. Unlocks at **Parkour 100** (RetroMode).
+Each has its own `/mcstats` screen, listing its own perks:
 
-It's parented to Parkour rather than Agility on purpose: gating it on Parkour itself means you earn it by running and jumping, rather than by a swimmer and a flier dragging the three-skill average up.
-
-## Swimming and Flying
-
-Neither has sub-skills of its own. They exist to feed Agility, and their `Level_Cap` and XP settings are the only things to tune.
+- **`/mcstats parkour`** — Dodge, Roll, Graceful Roll, Athlete, Smash, Snow Walker, Fleet Footed, Second Wind
+- **`/mcstats swimming`** — Lead Lungs, Lake Raider, Fleet Footed, Second Wind
+- **`/mcstats flying`** — Glide, Solar Wings, Fleet Footed, Second Wind
 
 ---
 
@@ -142,10 +159,17 @@ Neither has sub-skills of its own. They exist to feed Agility, and their `Level_
 
 | File | Section |
 |---|---|
-| `experience.yml` | `Experience_Values.Agility.Movement` — baseline, reference speeds, multipliers |
-| `experience.yml` | `Experience_Values.Agility.{Dodge,Roll,Fall,FeatherFall_Multiplier}` |
-| `advanced.yml` | `Skills.Agility.*` — every sub-skill's numbers |
-| `skillranks.yml` | `Agility.*` / `Parkour.*` — unlock levels |
-| `config.yml` | `Skills.Agility` — level cap, PVP/PVE gates, Second Wind item, `XP_After_Teleport_Cooldown` |
+| `experience.yml` | `Experience_Values.Movement.Travel` — baseline, reference speeds, multipliers |
+| `experience.yml` | `Experience_Values.Movement.{Dodge,Roll,Fall,FeatherFall_Multiplier}` — XP per point of damage. A neutral root, because all three skills share this XP model |
+| `experience.yml` | `ExploitFix.Movement` — blocks self-inflicted damage from feeding fall and dodge XP |
+| `advanced.yml` | `Skills.Parkour.*` — Dodge, Roll, Athlete, Smash, Fleet Footed, Second Wind (`Dart*`) |
+| `advanced.yml` | `Skills.Swimming.*` — Lead Lungs, Lake Raider, Fleet Footed, Second Wind (`AquamanAmplifier`) |
+| `advanced.yml` | `Skills.Flying.*` — Glide, Solar Wings, Fleet Footed, Second Wind (`LimitlessBoost`) |
+| `skillranks.yml` | `Parkour.*` / `Swimming.*` / `Flying.*` — unlock levels |
+| `config.yml` | `Skills.Movement` — the Second Wind item and `XP_After_Teleport_Cooldown`, which apply to all three |
+| `config.yml` | `Skills.{Parkour,Swimming,Flying}.Level_Cap` — one cap per skill |
+| `config.yml` | `Skills.Parkour.Prevent_Dodge_Lightning` — follows Dodge |
 
-Capping `Skills.Agility.Level_Cap` caps what the sub-skills can reach, since they gate on the derived level.
+`Skills.Movement` is **not** a skill — it is a neutral root for the handful of settings that belong to movement as a whole and would read as a lie filed under any single one of the three.
+
+Capping a skill caps every perk gated on it, its own Fleet Footed and Second Wind included. There is no longer any shared cap across the three.

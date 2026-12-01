@@ -27,20 +27,26 @@ Two likely causes:
 
 Skill data is stored **per world** in `<world save>/mcmmo/players/`. A different world means different skills; there is no global profile.
 
-If it's the *same* world, check the log for a warning about a renamed skill section.
+If it's the *same* world and you just moved from mcMMO 1.x to 2.0, that is the clean break: 2.0 does not read 1.x progress, and it moved the world's old `mcmmo` folder to `mcmmo-1.x-backup`. See [Installation](Installation#from-mcmmo-1x-to-20--a-clean-break).
 
-## "Acrobatics is gone / Agility is 0"
+## "Acrobatics is gone / Agility is gone"
 
-Working as intended. Acrobatics was renamed **Agility**, and Agility then became a **child skill** — its level is the mean of Parkour, Swimming and Flying, which all start at 0.
+Working as intended, and this page is the one place the whole story is written down.
 
-Child skills have no save key at all, so there was nothing for old progress to migrate to. Train the three parents. See [Movement Skills](Movement-Skills).
+Movement is **three skills** now — [Parkour, Swimming and Flying](Movement-Skills) — and it got there in two steps. Upstream mcMMO's Acrobatics was first renamed Agility; Agility was then retired on 2026-08-17 and its last two perks, **Fleet Footed** and **Second Wind**, given to each of the three separately. `/agility`, `/acrobatics`, `/mcstats agility` and `/mcstats acrobatics` tell you the same thing in-game rather than answering "unknown skill".
+
+**Your old levels are gone and that is deliberate.** Neither name has a save key left for the profile loader to read, so there is nothing for old progress to migrate *to*. Train the three instead — and they level fast, because Fleet Footed now unlocks at level 1 in each of them.
+
+**Your tuning is not carried over either.** mcMMO 2.0 starts every config fresh and moves the 1.x files aside, so no `Agility` or `Acrobatics` key reaches it. Set the three skills' keys yourself; the old values are in `config/mcmmo-1.x-backup/`.
+
+Why any of this happened is on [Movement Skills](Movement-Skills#why-every-perk-sits-on-the-skill-that-earns-it) — short version, gating a perk on the average of three skills made some of them literally unreachable for a specialist.
 
 ## "Stealth earns no XP at all"
 
 Check these in order:
 
 1. **Are you sneaking on the ground?** Crouch-swimming pays nothing by design, and neither does sneaking on the spot — you have to actually cover distance.
-2. **`ExploitFix.Stealth.Require_Movement_Input`.** This gate reads your real server-side input state so being *carried* earns nothing. If input packets aren't arriving for some reason, the gate reduces Stealth XP to **zero** rather than merely mis-tuning it. Setting it to `false` temporarily will tell you whether this is the cause — if that fixes it, please **file an issue**, because that's a real bug and not something you should have to leave off.
+2. **`ExploitFix.Stealth.Require_Movement_Input`.** This gate reads your real server-side input state so being *carried* earns nothing. If input packets aren't arriving for some reason, the gate reduces Stealth XP to **zero** rather than merely mis-tuning it. Setting it to `false` temporarily will tell you whether this is the cause — if that fixes it, please **[file an issue](https://github.com/Wulfic/mcMMO-Singleplayer/issues)**, because that's a real bug and not something you should have to leave off.
 
 ## "Unarmored earns no XP"
 
@@ -60,6 +66,8 @@ When it *is* active it shows on the **normal vanilla armour bar**, because those
 
 **Working as intended, faithfully to upstream mcMMO.** Without an **Arcane Forging** rank, repairing an enchanted item strips *every* enchantment. In RetroMode that means below Repair 100.
 
+With a rank it is a roll per enchantment, and the early ranks still lose most of them: rank 1 (Repair 100) keeps each one only 10 % of the time, rank 8 (Repair 1000) 60 %. The full ladder is in [Skills → Repair](Skills#repair). To repair a prized item without that risk, use the vanilla anvil instead.
+
 This one genuinely eats good gear. It's flagged in [Skills](Skills#repair) for that reason.
 
 ## "Super Breaker keeps firing while I'm building"
@@ -74,7 +82,7 @@ Abilities:
 
 ## "Call of the Wild doesn't work"
 
-Sneak + **left-click a block**. Sneak-left-clicking **air** is the one gesture that isn't wired — Fabric has no left-click-air callback.
+Sneak + **left-click a block**. Sneak-left-clicking **air** is the one gesture that isn't wired, on any loader — Fabric has no left-click-air callback, and the gesture is kept the same everywhere.
 
 ## "Second Wind and Smoke Bomb interfere with each other"
 
@@ -82,7 +90,7 @@ They're configured to the same item. Both listen on the same use-item event, so 
 
 ```yaml
 Skills:
-    Agility:
+    Movement:
         Second_Wind_Item: FEATHER
     Stealth:
         Smoke_Bomb_Item: GUNPOWDER
@@ -96,9 +104,11 @@ Vanilla Invisibility **does not hide armour or held items**. That's vanilla beha
 
 Working as intended. Placed blocks are tracked so you can't farm XP by placing and re-breaking — and the record **survives restarts** (`placed_blocks.dat` in your world folder). Place → quit → reopen → mine still pays nothing.
 
-## "Levelling Limit Break does nothing"
+## "I can't find Limit Break anywhere"
 
-Correct — **it does nothing**. All eight Limit Break sub-skills are dead enums: they show in `/mcstats`, they have rank ladders in the configs, and no code reads them. See [Differences from mcMMO](Differences-from-mcMMO#-dead-enums--present-but-doing-nothing).
+Working as intended — **it ships off, and off is invisible.** All eight Limit Break sub-skills are implemented, but while the mechanic is disabled it grants no damage, shows no `/mcstats` entry and fires no rank plaques, so nothing nags you about a mechanic you aren't using.
+
+Turn it on in **Settings → Abilities → Limit Break**, or set `Skills.General.LimitBreak.AllowPVE: true` in `advanced.yml`. It then grants a flat **+1 damage per rank**, from +1 at level 100 up to +10 at level 1000. ⚠️ That applies to **every non-player entity**, so humanoid NPCs that mods add take the full bonus damage from your hits too. [Why it's opt-in](Differences-from-mcMMO#limit-break-ships-off-and-off-is-invisible).
 
 ## "Harvesting crops from my horse gives no XP"
 
@@ -108,7 +118,13 @@ Working as intended — `Skills.Herbalism.Prevent_AFK_Leveling` is shipped on. U
 
 Likely real, and likely the reference speeds. Land's is the known vanilla sprint speed, but **Water (3.16) and Air (30.0) are estimates that have not been measured in-game**.
 
-Correcting them in `experience.yml` → `Experience_Values.Agility.Movement.Reference_Speed` is the intended fix. If you measure a better number, **please open an issue with it** — that's genuinely useful data.
+Correcting them in `experience.yml` → `Experience_Values.Movement.Travel.Reference_Speed` is the intended fix. If you measure a better number, **please [open an issue](https://github.com/Wulfic/mcMMO-Singleplayer/issues) with it** — that's genuinely useful data.
+
+## "Shearing a mooshroom gave me shears instead of mushrooms"
+
+Not mcMMO: a bug in Forge's own builds for **Minecraft 26.1, 26.1.1 and 26.1.2** (Forge 62.0.9, 63.0.2, 64.1.5 and 64.1.6: every build mcMMO was tested with on those versions, including the newest for each as of November 2026). Forge's patch to mooshroom shearing hands back five copies of the shears you are holding in place of the five red mushrooms. mcMMO does not touch that code, and it still pays the right Husbandry XP for the shear.
+
+Forge for Minecraft 26.2 and 26.3, and Fabric, Quilt and NeoForge on every version, deliver the mushrooms normally. Until Forge fixes those builds, shear mooshrooms on another loader or version if you want the mushrooms.
 
 ---
 
@@ -117,7 +133,7 @@ Correcting them in `experience.yml` → `Experience_Values.Agility.Movement.Refe
 [Issues](https://github.com/Wulfic/mcMMO-Singleplayer/issues). Please include:
 
 - **What you observed**, not what you expected — a `/mcstats` delta, the message on screen, the block that did or didn't change
-- Minecraft, Fabric Loader and mcMMO versions
+- Minecraft, loader (Fabric, Quilt, NeoForge or Forge) and mcMMO versions
 - Whether **RetroMode** is on
 - The relevant chunk of `latest.log`
 - Any other mods installed
